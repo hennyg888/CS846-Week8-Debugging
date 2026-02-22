@@ -1,10 +1,12 @@
 import os
 import numpy as np
 import zlib
+import time
 
 from loop import process_bytes
 
 def main():
+    start_time = time.perf_counter()
     input_path = "Frankenstein.txt"
     iters = 100
 
@@ -66,7 +68,8 @@ def main():
     except Exception as e:
         print(f"Failed to write output: {e}")
     
-    print("Done.")
+    end_time = time.perf_counter()
+    print(f"Done. Elapsed time: {end_time - start_time:.2f} seconds")
 
 if __name__ == "__main__":
     main()
