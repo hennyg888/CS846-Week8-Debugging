@@ -1,13 +1,14 @@
 import os
 import numpy as np
+import zlib
 
 from loop import process_bytes
 
 def main():
     input_path = "Frankenstein.txt"
-    output_path = "result.txt"
     iters = 100
 
+    #input preparation
     if not os.path.isfile(input_path):
         print(f"input file does not exist: {input_path}")
         return
@@ -48,6 +49,7 @@ def main():
     iters = int(100 + sim * 100)
     iters = max(100, min(200, iters))
 
+    #main loop
     out = bytearray()
     for idx in range(0, len(data), 3):
         chunk = data[idx : idx + 3]
@@ -55,26 +57,16 @@ def main():
         out.extend(digest)
     enc = bytes(out)
 
-    with open(output_path, "wb") as f:
-        f.write(enc)
-
-    txt_path = "result.txt"
-    header = "=== Encrypted Data ===\n"
-    footer = "\n--- End of Data ---\n"
-    lines = [header]
-    base = 0x03B1
-    for idx in range(0, len(enc), 16):
-        chunk = enc[idx : idx + 16]
-        letters = ''.join(chr(base + (b % 24)) for b in chunk)
-        lines.append(f"{idx:04d}: {letters}\n")
-    lines.append(footer)
+    #output write
+    txt_path = "result.bin"
     try:
-        with open(txt_path, "w", encoding="utf-8") as tf:
-            tf.writelines(lines)
+        compressed = zlib.compress(enc, level=9)
+        with open(txt_path, "wb") as bf:
+            bf.write(compressed)
     except Exception as e:
-        print(f"Failed to write unicode text output: {e}")
-
-    print("Done. Output written.")
+        print(f"Failed to write output: {e}")
+    
+    print("Done.")
 
 if __name__ == "__main__":
     main()

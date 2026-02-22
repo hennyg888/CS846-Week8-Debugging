@@ -1,6 +1,5 @@
 import numpy as np
 
-
 def process_bytes(bs, operand, n, iters):
     out = bytearray()
     for b in bs:
